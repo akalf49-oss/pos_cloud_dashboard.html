@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>نظام نقاط البيع السحابي المتكامل - POS Cloud ERP</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -60,7 +59,7 @@
       color: #fff;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
 
     body {
       background: var(--bg-app);
@@ -109,7 +108,7 @@
     .login-sub { color: var(--text-sub); font-size: 0.85rem; }
 
     .pass-wrap { position: relative; display: flex; align-items: center; }
-    .pass-wrap input { padding-left: 56px; }
+    .pass-wrap input { padding-left: 62px; }
     .pass-toggle {
       position: absolute; left: 8px; border: none; background: transparent;
       color: var(--text-sub); cursor: pointer; font-weight: 700; font-size: 0.8rem; padding: 4px 6px;
@@ -232,7 +231,7 @@
     }
     .prod-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .prod-thumb {
-      height: 56px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      height: 58px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
       font-size: 1.8rem; background: rgba(148,163,184,0.14); overflow: hidden;
     }
     .prod-thumb img, .tbl-thumb {
@@ -245,10 +244,12 @@
       overflow: hidden; font-size: 1.6rem;
     }
     .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+
     .badge-status { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; display: inline-block; }
     .badge-paid { background: #dcfce7; color: #166534; }
     .badge-partial { background: #fef3c7; color: #92400e; }
     .badge-full { background: #fee2e2; color: #991b1b; }
+
     .stock-badge {
       position: absolute; top: 6px; left: 6px; font-size: 0.7rem; font-weight: 800;
       padding: 1px 6px; border-radius: 6px; background: #dcfce7; color: #166534;
@@ -306,7 +307,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: 100%; max-width: 490px; background: var(--bg-card); border: 1px solid var(--border);
+      width: 100%; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border);
       border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
       max-height: 90vh; overflow-y: auto;
     }
@@ -339,6 +340,9 @@
     .inv-preview-head { text-align: center; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 10px; }
     .inv-preview-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--text-sub); margin-top: 6px; }
     .inv-totals { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+    .r80-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .r80-table th, .r80-table td { border-bottom: 1px dotted #999; padding: 3px 2px; text-align: right; }
+
     @media print {
       body * { visibility: hidden; }
       #receipt80, #receipt80 * { visibility: visible; }
@@ -347,10 +351,7 @@
         width: 80mm; padding: 8px; color: #000; font-size: 12px;
       }
       .r80-head { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; }
-      .r80-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      .r80-table th, .r80-table td { border-bottom: 1px dotted #999; padding: 3px 2px; text-align: right; }
       .r80-sum { margin-top: 6px; border-top: 1px dashed #000; padding-top: 5px; font-size: 11px; }
-    }
     }
 
     .menu-toggle { display: none; }
@@ -562,7 +563,7 @@
             <div class="field"><label>اسم المنتج</label><input id="prodName"></div>
             <div class="field"><label>الباركود</label><input id="prodBarcode"></div>
             <div class="field"><label>التصنيف</label><input id="prodCategory"></div>
-            <div class="field"><label>أيقونة احتياطية</label><input id="prodEmoji" placeholder="🛒"></div>
+            <div class="field"><label>أيقونة احتياطية</label><input id="prodEmoji" placeholder="🛒" oninput="updateProductImagePreview()"></div>
             <div class="field">
               <label>صورة المنتج (رفع من الجهاز)</label>
               <input type="file" id="prodImageFile" accept="image/*" onchange="handleProductImageUpload(event)">
@@ -595,9 +596,7 @@
       <section class="page" id="page-returns">
         <div class="card" style="margin-bottom:14px">
           <h3 style="margin-bottom:8px">المرتجعات والفواتير (جزئي أو كلي)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input id="returnInvoiceSearch" class="search-box" style="margin:0;flex:1" placeholder="ابحث برقم الفاتورة أو اسم العميل..." oninput="renderReturnsTable()">
-          </div>
+          <input id="returnInvoiceSearch" class="search-box" style="margin:0" placeholder="ابحث برقم الفاتورة أو اسم العميل..." oninput="renderReturnsTable()">
         </div>
         <div class="card table-wrap">
           <table>
@@ -747,7 +746,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     </main>
   </div>
 
-  <!-- Payment Modal (Supports Mixed Payment) -->
+  <!-- Payment Modal -->
   <div class="modal-backdrop" id="payModal">
     <div class="modal-box">
       <h3>إتمام الدفع</h3>
@@ -824,10 +823,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     const DEFAULT_AUTH_PASS = '19931993';
     const PASS_STORAGE_KEY = 'pos_erp_auth_pass_v1';
     const SESSION_KEY = 'pos_erp_session_v1';
-
-    function getAuthPassword() {
-      return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_AUTH_PASS;
-    }
+    const DATA_KEY = 'pos_erp_data_v1';
 
     const DEFAULT_PRODUCTS = [
       { id: 'p1', name: 'حليب طازج 1 لتر', barcode: '6281001', category: 'ألبان', emoji: '🥛', imageData: '', cost: 1200, price: 1750, stock: 24, minStock: 5, expiry: '2027-01-15' },
@@ -841,23 +837,41 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       { id: 'c2', name: 'مؤسسة النور', phone: '07701234567', creditLimit: 1000000, balance: 150000 }
     ];
 
-    let state = {
+    const state = {
       userEmail: null,
       settings: { storeName: 'POS Cloud ERP', currency: 'د.ع', taxPct: 0, autoLockMin: 15 },
       products: [], customers: [], sales: [], purchases: [], expenses: [], shifts: [],
       heldCarts: [], auditLogs: [], syncQueue: [],
-      cart: [], activeCat: 'الكل', activeShift: null, lastInvoice: null, supabase: null,
+      cart: [], activeCat: 'الكل', activeShift: null, supabase: null,
       lastActivity: Date.now()
     };
 
-    let toastTimer;
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg; el.classList.add('show');
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    let currentProductImageData = '';
+    let activeReturnInvoiceId = null;
+    let toastTimer = null;
+
+    function getAuthPassword() {
+      try { return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_AUTH_PASS; }
+      catch (_) { return DEFAULT_AUTH_PASS; }
     }
 
-    function fmt(n) { return `${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${state.settings.currency}`; }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function fmt(n) {
+      return `${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${state.settings.currency}`;
+    }
+
+    function enqueueSync(table, payload) {
+      state.syncQueue.push({ table, payload, at: new Date().toISOString() });
+      state.syncQueue = state.syncQueue.slice(-200);
+    }
 
     function logAudit(action, details) {
       state.auditLogs.unshift({ at: new Date().toISOString(), user: state.userEmail || 'نظام', action, details });
@@ -866,26 +880,44 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     function persist() {
-      localStorage.setItem('pos_erp_data_v1', JSON.stringify({
-        settings: state.settings, products: state.products, customers: state.customers,
-        sales: state.sales, purchases: state.purchases, expenses: state.expenses,
-        shifts: state.shifts, heldCarts: state.heldCarts, auditLogs: state.auditLogs,
-        syncQueue: state.syncQueue, activeShift: state.activeShift
-      }));
+      try {
+        localStorage.setItem(DATA_KEY, JSON.stringify({
+          settings: state.settings, products: state.products, customers: state.customers,
+          sales: state.sales, purchases: state.purchases, expenses: state.expenses,
+          shifts: state.shifts, heldCarts: state.heldCarts, auditLogs: state.auditLogs,
+          syncQueue: state.syncQueue, activeShift: state.activeShift
+        }));
+      } catch (e) {
+        console.warn('Storage persist warning:', e);
+      }
     }
 
     function loadPersisted() {
-      const raw = JSON.parse(localStorage.getItem('pos_erp_data_v1') || 'null');
-      if (raw) {
-        Object.assign(state, raw);
-        state.settings = { storeName: 'POS Cloud ERP', currency: 'د.ع', taxPct: 0, autoLockMin: 15, ...(raw.settings || {}) };
-      } else {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DATA_KEY) || 'null');
+        if (raw) {
+          Object.assign(state, raw);
+          state.settings = { storeName: 'POS Cloud ERP', currency: 'د.ع', taxPct: 0, autoLockMin: 15, ...(raw.settings || {}) };
+          state.products = Array.isArray(raw.products) && raw.products.length ? raw.products : [...DEFAULT_PRODUCTS];
+          state.customers = Array.isArray(raw.customers) && raw.customers.length ? raw.customers : [...DEFAULT_CUSTOMERS];
+          state.sales = Array.isArray(raw.sales) ? raw.sales : [];
+          state.purchases = Array.isArray(raw.purchases) ? raw.purchases : [];
+          state.expenses = Array.isArray(raw.expenses) ? raw.expenses : [];
+          state.shifts = Array.isArray(raw.shifts) ? raw.shifts : [];
+          state.heldCarts = Array.isArray(raw.heldCarts) ? raw.heldCarts : [];
+          state.auditLogs = Array.isArray(raw.auditLogs) ? raw.auditLogs : [];
+          state.syncQueue = Array.isArray(raw.syncQueue) ? raw.syncQueue : [];
+        } else {
+          state.products = [...DEFAULT_PRODUCTS];
+          state.customers = [...DEFAULT_CUSTOMERS];
+        }
+      } catch (_) {
         state.products = [...DEFAULT_PRODUCTS];
         state.customers = [...DEFAULT_CUSTOMERS];
       }
     }
 
-    /* Auth & Auto-lock */
+    /* Auth */
     function setAuthState(email) {
       state.userEmail = email || null;
       const ok = Boolean(email);
@@ -905,7 +937,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
 
     function fillDemoCredentials() {
       document.getElementById('loginEmail').value = AUTH_EMAIL;
-      document.getElementById('loginPassword').value = AUTH_PASS;
+      document.getElementById('loginPassword').value = getAuthPassword();
       document.getElementById('loginError').classList.remove('show');
     }
 
@@ -930,61 +962,76 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       }
       if (!ok && email === AUTH_EMAIL.toLowerCase() && pass === getAuthPassword()) ok = true;
 
-      if (!ok) { document.getElementById('loginError').classList.add('show'); return; }
+      if (!ok) {
+        document.getElementById('loginError').classList.add('show');
+        return;
+      }
       document.getElementById('loginError').classList.remove('show');
 
       const sess = JSON.stringify({ email, at: Date.now() });
-      if (remember) { localStorage.setItem(SESSION_KEY, sess); sessionStorage.removeItem(SESSION_KEY); }
-      else { sessionStorage.setItem(SESSION_KEY, sess); localStorage.removeItem(SESSION_KEY); }
+      try {
+        if (remember) { localStorage.setItem(SESSION_KEY, sess); sessionStorage.removeItem(SESSION_KEY); }
+        else { sessionStorage.setItem(SESSION_KEY, sess); localStorage.removeItem(SESSION_KEY); }
+      } catch (_) {}
 
-    function fillDemoCredentials() {
-      document.getElementById('loginEmail').value = AUTH_EMAIL;
-      document.getElementById('loginPassword').value = getAuthPassword();
-      document.getElementById('loginError').classList.remove('show');
+      setAuthState(email);
+      logAudit('تسجيل دخول', email);
+      renderAll();
+      toast('مرحباً بك في النظام');
     }
 
     function lockScreen() { setAuthState(null); toast('تم قفل الشاشة'); }
 
     async function logout() {
       if (state.supabase?.auth) { try { await state.supabase.auth.signOut(); } catch (_) {} }
-      localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY);
-      state.cart = []; setAuthState(null);
+      try { localStorage.removeItem(SESSION_KEY); sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      state.cart = [];
+      setAuthState(null);
       document.getElementById('loginPassword').value = '';
       toast('تم تسجيل الخروج');
     }
 
     /* Init & Sync */
-    async function init() {
+    function init() {
       loadPersisted();
-      setTheme(localStorage.getItem('pos_theme') || 'light', false);
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('pos_theme') || 'light'; } catch (_) {}
+      setTheme(savedTheme, false);
       document.getElementById('loginThemeBtn').textContent = document.body.classList.contains('theme-dark') ? '☀️' : '🌙';
 
-      const sbUrl = localStorage.getItem('pos_sb_url') || '';
-      const sbKey = localStorage.getItem('pos_sb_key') || '';
+      let sbUrl = '', sbKey = '';
+      try {
+        sbUrl = localStorage.getItem('pos_sb_url') || '';
+        sbKey = localStorage.getItem('pos_sb_key') || '';
+      } catch (_) {}
       document.getElementById('sbUrlInput').value = sbUrl;
       document.getElementById('sbKeyInput').value = sbKey;
 
-      if (sbUrl && sbKey && window.supabase) {
+      if (sbUrl && sbKey && window.supabase?.createClient) {
         try {
           state.supabase = window.supabase.createClient(sbUrl, sbKey);
           document.getElementById('dbChip').textContent = 'Supabase';
           document.getElementById('dbChip').classList.add('online');
           document.getElementById('loginDbChip').textContent = 'Supabase Auth';
           document.getElementById('loginDbChip').classList.add('online');
-        } catch (e) { console.error(e); }
+        } catch (e) { console.warn('Supabase init failed:', e); }
       }
 
       updateNetStatus();
       window.addEventListener('online', () => { updateNetStatus(); flushSyncQueue(); });
       window.addEventListener('offline', updateNetStatus);
-      ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev => window.addEventListener(ev, () => state.lastActivity = Date.now()));
+      ['click', 'keydown', 'mousemove', 'touchstart'].forEach(ev =>
+        window.addEventListener(ev, () => { state.lastActivity = Date.now(); })
+      );
       setInterval(() => {
         if (!state.userEmail || !state.settings.autoLockMin) return;
         if (Date.now() - state.lastActivity > state.settings.autoLockMin * 60000) lockScreen();
       }, 15000);
 
-      const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null');
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY) || 'null'); } catch (_) {}
       if (saved?.email) setAuthState(saved.email);
+
       renderAll();
       window.addEventListener('resize', drawDashboardCharts);
     }
@@ -997,21 +1044,26 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     async function flushSyncQueue() {
-      if (!state.supabase || !navigator.onLine || !state.syncQueue.length) return toast('لا توجد عمليات معلقة');
+      if (!state.supabase || !navigator.onLine || !state.syncQueue.length) {
+        toast('لا توجد عمليات معلقة للمزامنة');
+        return;
+      }
       const queue = [...state.syncQueue];
       state.syncQueue = [];
       for (const item of queue) {
         try { await state.supabase.from(item.table).upsert(item.payload); }
         catch (_) { state.syncQueue.push(item); }
       }
-      persist(); renderAll(); toast('تمت مزامنة الطابور');
+      persist();
+      renderAll();
+      toast('تمت مزامنة الطابور');
     }
 
     function setTheme(mode, notify = true) {
       document.body.classList.remove('theme-dark', 'theme-touch');
       if (mode === 'dark') document.body.classList.add('theme-dark');
       if (mode === 'touch') document.body.classList.add('theme-touch');
-      localStorage.setItem('pos_theme', mode);
+      try { localStorage.setItem('pos_theme', mode); } catch (_) {}
       document.getElementById('modeLightBtn').classList.toggle('active-mode', mode === 'light');
       document.getElementById('modeDarkBtn').classList.toggle('active-mode', mode === 'dark');
       document.getElementById('modeTouchBtn').classList.toggle('active-mode', mode === 'touch');
@@ -1024,7 +1076,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     function goPage(page, btn) {
       const target = page === 'touch' ? 'pos' : page;
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.getElementById(`page-${target}`).classList.add('active');
+      const sec = document.getElementById(`page-${target}`);
+      if (sec) sec.classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       if (btn) btn.classList.add('active');
       const titles = {
@@ -1051,7 +1104,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       renderStockTable(); renderReturnsTable(); renderCustomersTable();
       renderPurchasesSelectAndTable(); renderExpensesTable(); renderShiftsTable();
       renderReportsTable(); renderAuditTable(); renderAlerts(); updateKPIs();
-      syncSettingsInputs(); drawDashboardCharts();
+      syncSettingsInputs(); updateProductImagePreview(); drawDashboardCharts();
     }
 
     function renderCategories() {
@@ -1105,11 +1158,17 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       renderCart();
     }
 
-    function clearCart() { state.cart = []; document.getElementById('cartDiscPct').value = 0; document.getElementById('cartDiscAmt').value = 0; renderCart(); }
+    function clearCart() {
+      state.cart = [];
+      document.getElementById('cartDiscPct').value = 0;
+      document.getElementById('cartDiscAmt').value = 0;
+      document.getElementById('cartNote').value = '';
+      renderCart();
+    }
 
     function holdCart() {
       if (!state.cart.length) return toast('السلة فارغة');
-      state.heldCarts.unshift({ id: 'H-' + Date.now().toString().slice(-4), at: new Date().toLocaleTimeString('ar-EG'), items: [...state.cart] });
+      state.heldCarts.unshift({ id: 'H-' + Date.now().toString().slice(-4), at: new Date().toLocaleTimeString('ar-EG'), items: state.cart.map(x => ({ ...x })) });
       state.cart = []; persist(); renderAll(); toast('تم تعليق الفاتورة');
     }
 
@@ -1189,8 +1248,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       const m = document.getElementById('payMethod').value;
       const cash = parseFloat(document.getElementById('payCash').value) || 0;
       const card = m === 'مختلط' ? (parseFloat(document.getElementById('payCard').value) || 0) : 0;
-      await finalizeSale(m, cash + card);
-      closePaymentModal();
+      const ok = await finalizeSale(m, cash + card);
+      if (ok) closePaymentModal();
     }
 
     async function quickCheckout(method) {
@@ -1207,8 +1266,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
 
       if (method === 'آجل') {
         const cust = state.customers.find(c => c.id === custId);
-        if (!cust || custId === 'c1') return toast('اختر عميلاً مسجلاً للبيع الآجل');
-        if (Number(cust.balance) + t.total > Number(cust.creditLimit || 0)) return toast('تجاوز الحد الائتماني للعميل');
+        if (!cust || custId === 'c1') { toast('اختر عميلاً مسجلاً للبيع الآجل'); return false; }
+        if (Number(cust.balance) + t.total > Number(cust.creditLimit || 0)) { toast('تجاوز الحد الائتماني للعميل'); return false; }
         cust.balance = Number(cust.balance) + t.total;
       }
 
@@ -1222,6 +1281,24 @@ create table if not exists expenses (id text primary key, created_at timestamptz
         total: t.total, returned: 0, profit: t.profit, paid,
         change: Math.max(0, paid - t.total)
       };
+
+      inv.items.forEach(item => {
+        const p = state.products.find(x => x.id === item.id);
+        if (p) p.stock = Math.max(0, Number(p.stock || 0) - Number(item.qty || 0));
+      });
+
+      state.sales.unshift(inv);
+      enqueueSync('sales', { id: inv.id, created_at: inv.created_at, customer: inv.customer, method: inv.method, total: inv.total, returned: 0, profit: inv.profit });
+      logAudit('فاتورة مبيعات', `${inv.id} - ${fmt(inv.total)}`);
+      clearCart();
+      persist();
+      renderAll();
+      openInvoicePreview(inv);
+      toast('تم إصدار الفاتورة بنجاح');
+      return true;
+    }
+
+    /* Invoices & 80mm Receipt */
     function getInvoiceStatusBadge(inv) {
       const total = Number(inv.total || 0);
       const ret = Number(inv.returned || 0);
@@ -1308,14 +1385,11 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     /* Product Image Upload & Compression */
-    let currentProductImageData = '';
-
     function updateProductImagePreview() {
       const box = document.getElementById('prodImagePreview');
+      if (!box) return;
       const emoji = document.getElementById('prodEmoji').value.trim() || '🛒';
-      box.innerHTML = currentProductImageData
-        ? `<img src="${currentProductImageData}" alt="معاينة المنتج">`
-        : emoji;
+      box.innerHTML = currentProductImageData ? `<img src="${currentProductImageData}" alt="معاينة المنتج">` : emoji;
     }
 
     function handleProductImageUpload(e) {
@@ -1347,7 +1421,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       updateProductImagePreview();
     }
 
-    /* Stock, Returns, Customers, Purchases, Expenses, Shifts */
+    /* Stock */
     function renderStockTable() {
       document.getElementById('stockTableBody').innerHTML = state.products.map(p => {
         const media = p.imageData ? `<img class="tbl-thumb" src="${p.imageData}" alt="${p.name}">` : (p.emoji || '🛒');
@@ -1382,7 +1456,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       if (!obj.name || obj.price <= 0) return toast('أدخل اسم المنتج وسعراً صحيحاً');
       const idx = state.products.findIndex(p => p.id === id);
       if (idx >= 0) state.products[idx] = obj; else state.products.push(obj);
-      enqueueSync('products', obj); logAudit('حفظ منتج', obj.name);
+      enqueueSync('products', { id: obj.id, name: obj.name, barcode: obj.barcode, category: obj.category, emoji: obj.emoji, cost: obj.cost, price: obj.price, stock: obj.stock, min_stock: obj.minStock, expiry: obj.expiry });
+      logAudit('حفظ منتج', obj.name);
       persist(); resetProductForm(); renderAll(); toast('تم حفظ المنتج');
     }
 
@@ -1422,8 +1497,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       clearProductImage();
     }
 
-    let activeReturnInvoiceId = null;
-
+    /* Returns (Partial & Full) */
     function renderReturnsTable() {
       const q = (document.getElementById('returnInvoiceSearch')?.value || '').trim().toLowerCase();
       const list = state.sales.filter(s => !q || s.id.toLowerCase().includes(q) || String(s.customer || '').toLowerCase().includes(q));
@@ -1500,7 +1574,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       }
 
       logAudit('مرتجع فاتورة', `${inv.id} - ${returnedUnits} وحدة (${fmt(refundSum)})`);
-      enqueueSync('sales', inv);
+      enqueueSync('sales', { id: inv.id, returned: inv.returned, profit: inv.profit });
       persist();
       closeReturnModal();
       renderAll();
@@ -1527,31 +1601,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       processInvoiceReturn(inv, qtyByIndex);
     }
 
-    function renderReturnsTable() {
-      const q = (document.getElementById('returnInvoiceSearch')?.value || '').trim().toLowerCase();
-      const list = state.sales.filter(s => !q || s.id.toLowerCase().includes(q));
-      document.getElementById('returnsBody').innerHTML = list.map(s =>
-        `<tr>
-          <td>${s.id}</td><td>${new Date(s.created_at).toLocaleString('ar-EG')}</td><td>${s.customer}</td>
-          <td>${fmt(s.total)}</td><td>${fmt(s.returned || 0)}</td>
-          <td>${Number(s.returned || 0) >= Number(s.total) ? 'مرتجع كلي' : (s.returned ? 'مرتجع جزئي' : 'مكتملة')}</td>
-          <td><button class="mini-btn" onclick="returnInvoice('${s.id}')">استرجاع</button></td>
-        </tr>`
-      ).join('');
-    }
-
-    function returnInvoice(id) {
-      const s = state.sales.find(x => x.id === id);
-      if (!s || Number(s.returned || 0) >= Number(s.total)) return toast('الفاتورة مرتجعة مسبقاً');
-      const rem = Number(s.total) - Number(s.returned || 0);
-      s.returned = Number(s.total);
-      s.profit = 0;
-      (s.items || []).forEach(i => { const p = state.products.find(x => x.id === i.id); if (p) p.stock += i.qty; });
-      if (s.method === 'آجل') { const c = state.customers.find(x => x.id === s.customerId); if (c) c.balance = Math.max(0, Number(c.balance) - rem); }
-      logAudit('مرتجع فاتورة', `${s.id} - ${fmt(rem)}`);
-      persist(); renderAll(); toast('تم استرجاع الفاتورة وإعادة المخزون');
-    }
-
+    /* Customers, Purchases, Expenses, Shifts */
     function renderCustomerSelect() {
       document.getElementById('cartCustomer').innerHTML = state.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     }
@@ -1568,11 +1618,13 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     function addCustomer() {
       const name = document.getElementById('custName').value.trim();
       if (!name) return toast('أدخل الاسم');
-      state.customers.push({
+      const obj = {
         id: 'c' + Date.now(), name, phone: document.getElementById('custPhone').value.trim() || '-',
         creditLimit: parseFloat(document.getElementById('custLimit').value) || 0,
         balance: parseFloat(document.getElementById('custBalance').value) || 0
-      });
+      };
+      state.customers.push(obj);
+      enqueueSync('customers', { id: obj.id, name: obj.name, phone: obj.phone, credit_limit: obj.creditLimit, balance: obj.balance });
       document.getElementById('custName').value = '';
       logAudit('إضافة عميل', name); persist(); renderAll();
     }
@@ -1614,7 +1666,9 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     function addExpense() {
       const amount = parseFloat(document.getElementById('expAmt').value) || 0;
       if (amount <= 0) return toast('أدخل مبلغاً صحيحاً');
-      state.expenses.unshift({ id: 'E-' + Date.now().toString().slice(-5), at: new Date().toISOString(), category: document.getElementById('expCat').value, note: document.getElementById('expNote').value.trim(), amount });
+      const obj = { id: 'E-' + Date.now().toString().slice(-5), at: new Date().toISOString(), category: document.getElementById('expCat').value, note: document.getElementById('expNote').value.trim(), amount };
+      state.expenses.unshift(obj);
+      enqueueSync('expenses', { id: obj.id, created_at: obj.at, category: obj.category, note: obj.note, amount: obj.amount });
       document.getElementById('expAmt').value = ''; document.getElementById('expNote').value = '';
       logAudit('مصروف تشغيلي', fmt(amount)); persist(); renderAll();
     }
@@ -1686,18 +1740,23 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     function exportSalesCSV() {
-      const csv = ['id,date,customer,method,total,profit', ...state.sales.map(s => `${s.id},${s.created_at},"${s.customer}",${s.method},${s.total},${s.profit}`)].join('\n');
+      const csv = ['id,date,customer,method,total,returned,profit', ...state.sales.map(s => `${s.id},${s.created_at},"${s.customer}",${s.method},${s.total},${s.returned || 0},${s.profit || 0}`)].join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'sales.csv'; a.click();
     }
 
     function exportBackupJSON() {
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem('pos_erp_data_v1') || '{}'], { type: 'application/json' })); a.download = 'pos_backup.json'; a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(DATA_KEY) || '{}'], { type: 'application/json' })); a.download = 'pos_backup.json'; a.click();
     }
 
     function importBackupJSON(e) {
-      const f = e.target.files[0]; if (!f) return;
+      const f = e.target.files?.[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { localStorage.setItem('pos_erp_data_v1', r.result); loadPersisted(); renderAll(); toast('تمت استعادة النسخة الاحتياطية'); };
+      r.onload = () => {
+        try {
+          localStorage.setItem(DATA_KEY, r.result);
+          loadPersisted(); renderAll(); toast('تمت استعادة النسخة الاحتياطية');
+        } catch (_) { toast('ملف النسخة الاحتياطية غير صالح'); }
+      };
       r.readAsText(f);
     }
 
@@ -1718,12 +1777,17 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     function saveSupabaseConfig() {
-      localStorage.setItem('pos_sb_url', document.getElementById('sbUrlInput').value.trim());
-      localStorage.setItem('pos_sb_key', document.getElementById('sbKeyInput').value.trim());
+      try {
+        localStorage.setItem('pos_sb_url', document.getElementById('sbUrlInput').value.trim());
+        localStorage.setItem('pos_sb_key', document.getElementById('sbKeyInput').value.trim());
+      } catch (_) {}
       location.reload();
     }
 
-    function clearSupabaseConfig() { localStorage.removeItem('pos_sb_url'); localStorage.removeItem('pos_sb_key'); location.reload(); }
+    function clearSupabaseConfig() {
+      try { localStorage.removeItem('pos_sb_url'); localStorage.removeItem('pos_sb_key'); } catch (_) {}
+      location.reload();
+    }
 
     function changePassword(e) {
       e.preventDefault();
@@ -1735,7 +1799,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       if (next.length < 6) return toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل');
       if (next !== conf) return toast('تأكيد كلمة المرور غير متطابق');
 
-      localStorage.setItem(PASS_STORAGE_KEY, next);
+      try { localStorage.setItem(PASS_STORAGE_KEY, next); } catch (_) {}
       document.getElementById('curPassInput').value = '';
       document.getElementById('newPassInput').value = '';
       document.getElementById('confirmPassInput').value = '';
@@ -1745,8 +1809,9 @@ create table if not exists expenses (id text primary key, created_at timestamptz
 
     function copySql() {
       const ta = document.createElement('textarea'); ta.value = document.getElementById('sqlScript').textContent;
-      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
-      toast('تم نسخ SQL');
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('تم نسخ SQL'); } catch (_) {}
+      document.body.removeChild(ta);
     }
 
     /* Canvas Charts */
@@ -1757,45 +1822,47 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     function drawDashboardCharts() {
-      const ac = document.getElementById('salesAreaCanvas');
-      if (ac) {
-        const { ctx, w, h } = prepCanvas(ac);
-        const base = state.sales.reduce((a, b) => a + Number(b.total || 0), 0);
-        const vals = Array.from({ length: 12 }, (_, i) => Math.max(100, base * 0.12 + (i + 1) * 400 + Math.sin(i) * 500));
-        const max = Math.max(...vals, 1);
-        const pts = vals.map((v, i) => ({ x: 30 + ((w - 46) / 11) * i, y: h - 26 - (v / max) * (h - 46) }));
-        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-        ctx.lineTo(pts[11].x, h - 26); ctx.lineTo(pts[0].x, h - 26); ctx.closePath();
-        ctx.fillStyle = 'rgba(37,99,235,0.28)'; ctx.fill();
-        ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-        ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.stroke();
-      }
-      const pc = document.getElementById('profitBarCanvas');
-      if (pc) {
-        const { ctx, w, h } = prepCanvas(pc);
-        const colors = ['#2563eb','#16a34a','#f97316','#7c3aed','#06b6d4','#eab308'];
-        const barW = (w - 40) / 6 - 8;
-        colors.forEach((col, i) => {
-          const bh = ((i + 2) / 7) * (h - 36);
-          ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(20 + i * (barW + 8), h - 20 - bh, barW, bh, 5); ctx.fill();
-        });
-      }
-      const tc = document.getElementById('topProductsCanvas');
-      if (tc) {
-        const { ctx, w, h } = prepCanvas(tc);
-        const palette = ['#2563eb','#f97316','#16a34a','#7c3aed'];
-        const items = state.products.slice(0, 4);
-        const cx = w * 0.35, cy = h * 0.52, r = Math.min(cx, cy) - 12;
-        let s = -Math.PI / 2;
-        items.forEach((p, i) => {
-          const ang = (Math.PI * 2) / items.length;
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, s, s + ang); ctx.closePath();
-          ctx.fillStyle = palette[i % palette.length]; ctx.fill(); s += ang;
-        });
-      }
+      try {
+        const ac = document.getElementById('salesAreaCanvas');
+        if (ac) {
+          const { ctx, w, h } = prepCanvas(ac);
+          const base = state.sales.reduce((a, b) => a + Number(b.total || 0), 0);
+          const vals = Array.from({ length: 12 }, (_, i) => Math.max(100, base * 0.12 + (i + 1) * 400 + Math.sin(i) * 500));
+          const max = Math.max(...vals, 1);
+          const pts = vals.map((v, i) => ({ x: 30 + ((w - 46) / 11) * i, y: h - 26 - (v / max) * (h - 46) }));
+          ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.lineTo(pts[11].x, h - 26); ctx.lineTo(pts[0].x, h - 26); ctx.closePath();
+          ctx.fillStyle = 'rgba(37,99,235,0.28)'; ctx.fill();
+          ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+          ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
+        const pc = document.getElementById('profitBarCanvas');
+        if (pc) {
+          const { ctx, w, h } = prepCanvas(pc);
+          const colors = ['#2563eb','#16a34a','#f97316','#7c3aed','#06b6d4','#eab308'];
+          const barW = (w - 40) / 6 - 8;
+          colors.forEach((col, i) => {
+            const bh = ((i + 2) / 7) * (h - 36);
+            ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(20 + i * (barW + 8), h - 20 - bh, barW, bh, 5); ctx.fill();
+          });
+        }
+        const tc = document.getElementById('topProductsCanvas');
+        if (tc) {
+          const { ctx, w, h } = prepCanvas(tc);
+          const palette = ['#2563eb','#f97316','#16a34a','#7c3aed'];
+          const items = state.products.slice(0, 4);
+          const cx = w * 0.35, cy = h * 0.52, r = Math.max(10, Math.min(cx, cy) - 12);
+          let s = -Math.PI / 2;
+          items.forEach((_, i) => {
+            const ang = (Math.PI * 2) / items.length;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, s, s + ang); ctx.closePath();
+            ctx.fillStyle = palette[i % palette.length]; ctx.fill(); s += ang;
+          });
+        }
+      } catch (_) {}
     }
 
-    init();
+    document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
