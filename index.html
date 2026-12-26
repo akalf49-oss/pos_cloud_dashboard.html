@@ -233,8 +233,22 @@
     .prod-card:hover { border-color: var(--accent); transform: translateY(-2px); }
     .prod-thumb {
       height: 56px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
-      font-size: 1.8rem; background: rgba(148,163,184,0.14);
+      font-size: 1.8rem; background: rgba(148,163,184,0.14); overflow: hidden;
     }
+    .prod-thumb img, .tbl-thumb {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 8px;
+    }
+    .tbl-thumb { width: 34px; height: 34px; display: inline-block; vertical-align: middle; }
+    .img-preview-box {
+      width: 72px; height: 72px; border-radius: 10px; border: 1px dashed var(--border);
+      background: var(--bg-muted); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 1.6rem;
+    }
+    .img-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+    .badge-status { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; display: inline-block; }
+    .badge-paid { background: #dcfce7; color: #166534; }
+    .badge-partial { background: #fef3c7; color: #92400e; }
+    .badge-full { background: #fee2e2; color: #991b1b; }
     .stock-badge {
       position: absolute; top: 6px; left: 6px; font-size: 0.7rem; font-weight: 800;
       padding: 1px 6px; border-radius: 6px; background: #dcfce7; color: #166534;
@@ -318,6 +332,13 @@
     }
 
     #receipt80 { display: none; }
+    .inv-preview {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+      background: var(--bg-muted); font-size: 0.86rem;
+    }
+    .inv-preview-head { text-align: center; border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+    .inv-preview-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--text-sub); margin-top: 6px; }
+    .inv-totals { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
     @media print {
       body * { visibility: hidden; }
       #receipt80, #receipt80 * { visibility: visible; }
@@ -325,6 +346,11 @@
         display: block; position: absolute; top: 0; right: 0;
         width: 80mm; padding: 8px; color: #000; font-size: 12px;
       }
+      .r80-head { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px; }
+      .r80-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .r80-table th, .r80-table td { border-bottom: 1px dotted #999; padding: 3px 2px; text-align: right; }
+      .r80-sum { margin-top: 6px; border-top: 1px dashed #000; padding-top: 5px; font-size: 11px; }
+    }
     }
 
     .menu-toggle { display: none; }
@@ -536,7 +562,15 @@
             <div class="field"><label>اسم المنتج</label><input id="prodName"></div>
             <div class="field"><label>الباركود</label><input id="prodBarcode"></div>
             <div class="field"><label>التصنيف</label><input id="prodCategory"></div>
-            <div class="field"><label>أيقونة</label><input id="prodEmoji" placeholder="🛒"></div>
+            <div class="field"><label>أيقونة احتياطية</label><input id="prodEmoji" placeholder="🛒"></div>
+            <div class="field">
+              <label>صورة المنتج (رفع من الجهاز)</label>
+              <input type="file" id="prodImageFile" accept="image/*" onchange="handleProductImageUpload(event)">
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:8px">
+              <div class="img-preview-box" id="prodImagePreview">🛒</div>
+              <button type="button" class="mini-btn" onclick="clearProductImage()">إزالة الصورة</button>
+            </div>
             <div class="field"><label>سعر التكلفة</label><input type="number" step="0.01" id="prodCost"></div>
             <div class="field"><label>سعر البيع</label><input type="number" step="0.01" id="prodPrice"></div>
             <div class="field"><label>الكمية</label><input type="number" id="prodStock"></div>
@@ -560,9 +594,9 @@
       <!-- Returns -->
       <section class="page" id="page-returns">
         <div class="card" style="margin-bottom:14px">
-          <h3 style="margin-bottom:8px">المرتجعات والفواتير</h3>
+          <h3 style="margin-bottom:8px">المرتجعات والفواتير (جزئي أو كلي)</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input id="returnInvoiceSearch" class="search-box" style="margin:0;flex:1" placeholder="ابحث برقم الفاتورة (مثال: INV-1001)..." oninput="renderReturnsTable()">
+            <input id="returnInvoiceSearch" class="search-box" style="margin:0;flex:1" placeholder="ابحث برقم الفاتورة أو اسم العميل..." oninput="renderReturnsTable()">
           </div>
         </div>
         <div class="card table-wrap">
@@ -687,6 +721,18 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:14px">
+          <h3 style="margin-bottom:10px">تغيير كلمة المرور</h3>
+          <form onsubmit="changePassword(event)" class="form-grid">
+            <div class="field"><label>كلمة المرور الحالية</label><input type="password" id="curPassInput" required></div>
+            <div class="field"><label>كلمة المرور الجديدة</label><input type="password" id="newPassInput" required minlength="6"></div>
+            <div class="field"><label>تأكيد كلمة المرور الجديدة</label><input type="password" id="confirmPassInput" required minlength="6"></div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <button type="submit" class="btn btn-warning" style="width:100%">تحديث كلمة المرور</button>
+            </div>
+          </form>
+        </div>
+
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <h3>سكربت SQL لإنشاء جداول Supabase</h3>
@@ -735,19 +781,59 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     </div>
   </div>
 
+  <!-- Invoice Preview Modal -->
+  <div class="modal-backdrop" id="invoiceModal">
+    <div class="modal-box" style="max-width:560px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3>معاينة الفاتورة</h3>
+        <button class="mini-btn" onclick="closeInvoiceModal()">✕</button>
+      </div>
+      <div id="invoicePreviewBody"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-muted" onclick="closeInvoiceModal()">إغلاق</button>
+        <button class="btn btn-primary" id="modalPrintBtn">🖨️ طباعة 80mm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Partial / Full Return Modal -->
+  <div class="modal-backdrop" id="returnModal">
+    <div class="modal-box" style="max-width:640px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="returnModalTitle">إدارة مرتجع الفاتورة</h3>
+        <button class="mini-btn" onclick="closeReturnModal()">✕</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-danger" onclick="applyFullReturnFromModal()">إرجاع الفاتورة بالكامل</button>
+        <button type="button" class="btn btn-success" onclick="applyPartialReturnFromModal()">تأكيد إرجاع الأصناف المحددة</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المنتج</th><th>مباع</th><th>مرتجع سابقاً</th><th>متاح للإرجاع</th><th>كمية الإرجاع</th></tr></thead>
+          <tbody id="returnItemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
   <div id="receipt80"></div>
 
   <script>
     const AUTH_EMAIL = 'akalf49@gmail.com';
-    const AUTH_PASS = '19931993';
+    const DEFAULT_AUTH_PASS = '19931993';
+    const PASS_STORAGE_KEY = 'pos_erp_auth_pass_v1';
     const SESSION_KEY = 'pos_erp_session_v1';
 
+    function getAuthPassword() {
+      return localStorage.getItem(PASS_STORAGE_KEY) || DEFAULT_AUTH_PASS;
+    }
+
     const DEFAULT_PRODUCTS = [
-      { id: 'p1', name: 'حليب طازج 1 لتر', barcode: '6281001', category: 'ألبان', emoji: '🥛', cost: 1200, price: 1750, stock: 24, minStock: 5, expiry: '2027-01-15' },
-      { id: 'p2', name: 'خبز توست أبيض', barcode: '6281002', category: 'مخبوزات', emoji: '🍞', cost: 750, price: 1250, stock: 4, minStock: 6, expiry: '2026-12-31' },
-      { id: 'p3', name: 'مياه معدنية 6×1.5ل', barcode: '6281003', category: 'مشروبات', emoji: '💧', cost: 1800, price: 2500, stock: 40, minStock: 10, expiry: '2027-08-01' },
-      { id: 'p4', name: 'قهوة عربية محمصة', barcode: '6281004', category: 'مشروبات', emoji: '☕', cost: 4500, price: 7000, stock: 12, minStock: 5, expiry: '2027-05-20' }
+      { id: 'p1', name: 'حليب طازج 1 لتر', barcode: '6281001', category: 'ألبان', emoji: '🥛', imageData: '', cost: 1200, price: 1750, stock: 24, minStock: 5, expiry: '2027-01-15' },
+      { id: 'p2', name: 'خبز توست أبيض', barcode: '6281002', category: 'مخبوزات', emoji: '🍞', imageData: '', cost: 750, price: 1250, stock: 4, minStock: 6, expiry: '2026-12-31' },
+      { id: 'p3', name: 'مياه معدنية 6×1.5ل', barcode: '6281003', category: 'مشروبات', emoji: '💧', imageData: '', cost: 1800, price: 2500, stock: 40, minStock: 10, expiry: '2027-08-01' },
+      { id: 'p4', name: 'قهوة عربية محمصة', barcode: '6281004', category: 'مشروبات', emoji: '☕', imageData: '', cost: 4500, price: 7000, stock: 12, minStock: 5, expiry: '2027-05-20' }
     ];
 
     const DEFAULT_CUSTOMERS = [
@@ -842,7 +928,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
           if (!error && data?.user) ok = true;
         } catch (_) {}
       }
-      if (!ok && email === AUTH_EMAIL.toLowerCase() && pass === AUTH_PASS) ok = true;
+      if (!ok && email === AUTH_EMAIL.toLowerCase() && pass === getAuthPassword()) ok = true;
 
       if (!ok) { document.getElementById('loginError').classList.add('show'); return; }
       document.getElementById('loginError').classList.remove('show');
@@ -851,10 +937,10 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       if (remember) { localStorage.setItem(SESSION_KEY, sess); sessionStorage.removeItem(SESSION_KEY); }
       else { sessionStorage.setItem(SESSION_KEY, sess); localStorage.removeItem(SESSION_KEY); }
 
-      setAuthState(email);
-      logAudit('تسجيل دخول', email);
-      renderAll();
-      toast(`مرحباً ${email}`);
+    function fillDemoCredentials() {
+      document.getElementById('loginEmail').value = AUTH_EMAIL;
+      document.getElementById('loginPassword').value = getAuthPassword();
+      document.getElementById('loginError').classList.remove('show');
     }
 
     function lockScreen() { setAuthState(null); toast('تم قفل الشاشة'); }
@@ -988,9 +1074,10 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       const list = state.products.filter(p => (state.activeCat === 'الكل' || p.category === state.activeCat) && (!q || p.name.toLowerCase().includes(q) || String(p.barcode || '').includes(q)));
       document.getElementById('productsGrid').innerHTML = list.map(p => {
         const low = Number(p.stock) <= Number(p.minStock || 5);
+        const thumb = p.imageData ? `<img src="${p.imageData}" alt="${p.name}">` : (p.emoji || '🛒');
         return `<div class="prod-card" onclick="addToCart('${p.id}')">
           <span class="stock-badge ${low ? 'low' : ''}">${p.stock}</span>
-          <div class="prod-thumb">${p.emoji || '🛒'}</div>
+          <div class="prod-thumb">${thumb}</div>
           <div class="prod-title">${p.name}</div>
           <div class="prod-meta"><span>${p.category || 'عام'}</span><span>${p.barcode || ''}</span></div>
           <div class="prod-price">${fmt(p.price)}</div>
@@ -1003,7 +1090,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       if (!p || Number(p.stock) <= 0) return toast('المنتج غير متوفر');
       const f = state.cart.find(c => c.id === id);
       if (f) { if (f.qty + 1 > p.stock) return toast('تجاوز المخزون'); f.qty++; }
-      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price), cost: Number(p.cost || 0), qty: 1 });
+      else state.cart.push({ id: p.id, name: p.name, price: Number(p.price), cost: Number(p.cost || 0), qty: 1, imageData: p.imageData || '' });
       renderCart();
     }
 
@@ -1057,7 +1144,10 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       const box = document.getElementById('cartItems');
       box.innerHTML = state.cart.length ? state.cart.map(i =>
         `<div class="cart-row"><div class="cart-row-top">
-          <div><strong>${i.name}</strong><div style="font-size:0.75rem;color:var(--text-sub)">${fmt(i.price)}</div></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${i.imageData ? `<img class="tbl-thumb" src="${i.imageData}" alt="${i.name}">` : ''}
+            <div><strong>${i.name}</strong><div style="font-size:0.75rem;color:var(--text-sub)">${fmt(i.price)}</div></div>
+          </div>
           <div class="qty-box">
             <button class="qty-btn" onclick="changeCartQty('${i.id}',-1)">-</button>
             <strong>${i.qty}</strong>
@@ -1125,53 +1215,144 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       const inv = {
         id: 'INV-' + Date.now().toString().slice(-6),
         created_at: new Date().toISOString(),
+        cashier: state.userEmail || 'كاشير',
         customerId: custId, customer, method, note,
-        items: state.cart.map(i => ({ ...i })),
-        total: t.total, returned: 0, profit: t.profit, paid
+        items: state.cart.map(i => ({ ...i, returnedQty: 0 })),
+        subTotal: t.sub, discount: t.disc, tax: t.tax,
+        total: t.total, returned: 0, profit: t.profit, paid,
+        change: Math.max(0, paid - t.total)
       };
-
-      for (const item of state.cart) {
-        const p = state.products.find(x => x.id === item.id);
-        if (p) p.stock = Math.max(0, Number(p.stock) - item.qty);
-      }
-
-      state.sales.unshift(inv);
-      state.lastInvoice = inv;
-      state.cart = []; document.getElementById('cartNote').value = '';
-      clearCart();
-      logAudit('فاتورة بيع', `${inv.id} - ${fmt(inv.total)}`);
-      enqueueSync('sales', inv);
-      persist(); renderAll(); printReceipt(inv);
-      toast('تم إتمام الفاتورة');
+    function getInvoiceStatusBadge(inv) {
+      const total = Number(inv.total || 0);
+      const ret = Number(inv.returned || 0);
+      if (ret >= total && total > 0) return '<span class="badge-status badge-full">مرتجع كلي</span>';
+      if (ret > 0) return '<span class="badge-status badge-partial">مرتجع جزئي</span>';
+      return '<span class="badge-status badge-paid">مدفوعة</span>';
     }
 
-    function enqueueSync(table, payload) {
-      if (!state.supabase) return;
-      if (!navigator.onLine) { state.syncQueue.push({ table, payload }); return; }
-      state.supabase.from(table).upsert(payload).catch(() => state.syncQueue.push({ table, payload }));
+    function buildInvoiceHtml(inv) {
+      const rows = (inv.items || []).map(i => {
+        const lineTotal = Number(i.price || 0) * Number(i.qty || 0);
+        return `<tr>
+          <td>${i.name}${i.returnedQty ? ` <small>(مرتجع: ${i.returnedQty})</small>` : ''}</td>
+          <td>${i.qty}</td>
+          <td>${fmt(i.price)}</td>
+          <td>${fmt(lineTotal)}</td>
+        </tr>`;
+      }).join('');
+      return `
+        <div class="inv-preview">
+          <div class="inv-preview-head">
+            <h4 style="font-size:1.05rem;font-weight:800">${state.settings.storeName}</h4>
+            <div style="margin-top:4px">${getInvoiceStatusBadge(inv)}</div>
+            <div class="inv-preview-meta">
+              <span>رقم: <strong>${inv.id}</strong></span>
+              <span>التاريخ: ${new Date(inv.created_at).toLocaleString('ar-EG')}</span>
+            </div>
+            <div class="inv-preview-meta">
+              <span>الكاشير: ${inv.cashier || state.userEmail || '-'}</span>
+              <span>العميل: ${inv.customer || 'زبون نقدي'} | ${inv.method || 'نقدي'}</span>
+            </div>
+          </div>
+          <table class="r80-table" style="width:100%">
+            <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="inv-totals">
+            <div class="summary-line"><span>المجموع الفرعي</span><span>${fmt(inv.subTotal ?? inv.total)}</span></div>
+            <div class="summary-line"><span>الخصم</span><span>${fmt(inv.discount || 0)}</span></div>
+            <div class="summary-line"><span>الضريبة</span><span>${fmt(inv.tax || 0)}</span></div>
+            <div class="summary-line"><span><strong>الإجمالي النهائي</strong></span><strong>${fmt(inv.total)}</strong></div>
+            <div class="summary-line"><span>المدفوع</span><span>${fmt(inv.paid ?? inv.total)}</span></div>
+            <div class="summary-line"><span>الباقي</span><span>${fmt(inv.change || 0)}</span></div>
+            <div class="summary-line"><span>المرتجع</span><span>${fmt(inv.returned || 0)}</span></div>
+          </div>
+          ${inv.note ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--text-sub)">ملاحظة: ${inv.note}</div>` : ''}
+        </div>
+      `;
     }
+
+    function openInvoicePreview(inv) {
+      if (!inv) return;
+      document.getElementById('invoicePreviewBody').innerHTML = buildInvoiceHtml(inv);
+      document.getElementById('modalPrintBtn').onclick = () => printReceipt(inv);
+      document.getElementById('invoiceModal').classList.add('open');
+    }
+    function closeInvoiceModal() { document.getElementById('invoiceModal').classList.remove('open'); }
 
     function printReceipt(inv) {
       if (!inv) return;
+      const rows = (inv.items || []).map(i =>
+        `<tr><td>${i.name}</td><td>${i.qty}</td><td>${Number(i.price).toFixed(0)}</td><td>${Number(i.price * i.qty).toFixed(0)}</td></tr>`
+      ).join('');
       document.getElementById('receipt80').innerHTML = `
-        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:6px">
-          <h3>${state.settings.storeName}</h3>
-          <div>${inv.id} | ${inv.method}</div>
+        <div class="r80-head">
+          <h3 style="margin:0">${state.settings.storeName}</h3>
+          <div>فاتورة: ${inv.id} | ${inv.method}</div>
           <div>${new Date(inv.created_at).toLocaleString('ar-EG')}</div>
+          <div>الكاشير: ${inv.cashier || state.userEmail || '-'} | العميل: ${inv.customer || '-'}</div>
         </div>
-        <table style="width:100%;margin-top:6px">${(inv.items || []).map(i => `<tr><td>${i.name} ×${i.qty}</td><td style="text-align:left">${fmt(i.price * i.qty)}</td></tr>`).join('')}</table>
-        <hr style="margin:6px 0;border:none;border-top:1px dashed #000">
-        <div><strong>الإجمالي: ${fmt(inv.total)}</strong></div>
-        ${inv.note ? `<div>ملاحظة: ${inv.note}</div>` : ''}
+        <table class="r80-table">
+          <thead><tr><th>الصنف</th><th>ع</th><th>سعر</th><th>إجمالي</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="r80-sum">
+          <div>الخصم: ${fmt(inv.discount || 0)} | الضريبة: ${fmt(inv.tax || 0)}</div>
+          <div><strong>الإجمالي: ${fmt(inv.total)}</strong></div>
+          <div>المدفوع: ${fmt(inv.paid ?? inv.total)} | الباقي: ${fmt(inv.change || 0)}</div>
+          ${Number(inv.returned || 0) > 0 ? `<div>المرتجع: ${fmt(inv.returned)}</div>` : ''}
+          ${inv.note ? `<div>ملاحظة: ${inv.note}</div>` : ''}
+        </div>
       `;
       window.print();
     }
 
+    /* Product Image Upload & Compression */
+    let currentProductImageData = '';
+
+    function updateProductImagePreview() {
+      const box = document.getElementById('prodImagePreview');
+      const emoji = document.getElementById('prodEmoji').value.trim() || '🛒';
+      box.innerHTML = currentProductImageData
+        ? `<img src="${currentProductImageData}" alt="معاينة المنتج">`
+        : emoji;
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 320;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          currentProductImageData = c.toDataURL('image/jpeg', 0.82);
+          updateProductImagePreview();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProductImage() {
+      currentProductImageData = '';
+      const inp = document.getElementById('prodImageFile');
+      if (inp) inp.value = '';
+      updateProductImagePreview();
+    }
+
     /* Stock, Returns, Customers, Purchases, Expenses, Shifts */
     function renderStockTable() {
-      document.getElementById('stockTableBody').innerHTML = state.products.map(p =>
-        `<tr>
-          <td>${p.emoji || '🛒'} ${p.name}</td><td>${p.barcode || '-'}</td><td>${p.category || 'عام'}</td>
+      document.getElementById('stockTableBody').innerHTML = state.products.map(p => {
+        const media = p.imageData ? `<img class="tbl-thumb" src="${p.imageData}" alt="${p.name}">` : (p.emoji || '🛒');
+        return `<tr>
+          <td>${media} <span>${p.name}</span></td><td>${p.barcode || '-'}</td><td>${p.category || 'عام'}</td>
           <td>${fmt(p.cost)}</td><td>${fmt(p.price)}</td>
           <td><span class="stock-badge ${Number(p.stock) <= Number(p.minStock || 5) ? 'low' : ''}" style="position:static">${p.stock}</span></td>
           <td>${p.expiry || '-'}</td>
@@ -1180,8 +1361,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
             <button class="mini-btn" onclick="adjustStock('${p.id}')">تسوية</button>
             <button class="mini-btn" style="color:var(--danger)" onclick="deleteProduct('${p.id}')">حذف</button>
           </td>
-        </tr>`
-      ).join('');
+        </tr>`;
+      }).join('');
     }
 
     function saveProduct() {
@@ -1191,6 +1372,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
         barcode: document.getElementById('prodBarcode').value.trim(),
         category: document.getElementById('prodCategory').value.trim() || 'عام',
         emoji: document.getElementById('prodEmoji').value.trim() || '🛒',
+        imageData: currentProductImageData || '',
         cost: parseFloat(document.getElementById('prodCost').value) || 0,
         price: parseFloat(document.getElementById('prodPrice').value) || 0,
         stock: parseInt(document.getElementById('prodStock').value, 10) || 0,
@@ -1212,6 +1394,8 @@ create table if not exists expenses (id text primary key, created_at timestamptz
       document.getElementById('prodBarcode').value = p.barcode || '';
       document.getElementById('prodCategory').value = p.category || '';
       document.getElementById('prodEmoji').value = p.emoji || '';
+      currentProductImageData = p.imageData || '';
+      updateProductImagePreview();
       document.getElementById('prodCost').value = p.cost || 0;
       document.getElementById('prodPrice').value = p.price || 0;
       document.getElementById('prodStock').value = p.stock || 0;
@@ -1235,6 +1419,112 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     function resetProductForm() {
       ['prodEditId','prodName','prodBarcode','prodCategory','prodEmoji','prodCost','prodPrice','prodStock','prodExpiry'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('prodMinStock').value = 5;
+      clearProductImage();
+    }
+
+    let activeReturnInvoiceId = null;
+
+    function renderReturnsTable() {
+      const q = (document.getElementById('returnInvoiceSearch')?.value || '').trim().toLowerCase();
+      const list = state.sales.filter(s => !q || s.id.toLowerCase().includes(q) || String(s.customer || '').toLowerCase().includes(q));
+      document.getElementById('returnsBody').innerHTML = list.map((s, idx) =>
+        `<tr>
+          <td>${s.id}</td><td>${new Date(s.created_at).toLocaleString('ar-EG')}</td><td>${s.customer}</td>
+          <td>${fmt(s.total)}</td><td>${fmt(s.returned || 0)}</td>
+          <td>${getInvoiceStatusBadge(s)}</td>
+          <td style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="mini-btn" onclick="openReturnModal('${s.id}')">مرتجع</button>
+            <button class="mini-btn" onclick="openInvoicePreview(state.sales[${idx}])">معاينة</button>
+          </td>
+        </tr>`
+      ).join('');
+    }
+
+    function openReturnModal(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (!s) return;
+      activeReturnInvoiceId = id;
+      document.getElementById('returnModalTitle').textContent = `مرتجع الفاتورة ${s.id}`;
+      const items = s.items || [];
+      document.getElementById('returnItemsBody').innerHTML = items.map((item, i) => {
+        const sold = Number(item.qty || 0);
+        const prevRet = Number(item.returnedQty || 0);
+        const avail = Math.max(0, sold - prevRet);
+        return `<tr>
+          <td>${item.name}</td>
+          <td>${sold}</td>
+          <td>${prevRet}</td>
+          <td>${avail}</td>
+          <td>
+            <input type="number" min="0" max="${avail}" value="0" data-ret-idx="${i}" ${avail === 0 ? 'disabled' : ''} style="width:70px;padding:4px;border-radius:6px;border:1px solid var(--border);background:var(--bg-muted);color:var(--text-main)">
+          </td>
+        </tr>`;
+      }).join('');
+      document.getElementById('returnModal').classList.add('open');
+    }
+
+    function closeReturnModal() {
+      activeReturnInvoiceId = null;
+      document.getElementById('returnModal').classList.remove('open');
+    }
+
+    function processInvoiceReturn(inv, qtyByIndex) {
+      let refundSum = 0;
+      let costReversed = 0;
+      let returnedUnits = 0;
+
+      (inv.items || []).forEach((item, i) => {
+        const sold = Number(item.qty || 0);
+        const prevRet = Number(item.returnedQty || 0);
+        const avail = Math.max(0, sold - prevRet);
+        const reqQty = Math.min(avail, Math.max(0, parseInt(qtyByIndex[i] || 0, 10) || 0));
+        if (reqQty <= 0) return;
+
+        item.returnedQty = prevRet + reqQty;
+        returnedUnits += reqQty;
+        refundSum += reqQty * Number(item.price || 0);
+        costReversed += reqQty * Number(item.cost || 0);
+
+        const prod = state.products.find(p => p.id === item.id);
+        if (prod) prod.stock = Number(prod.stock || 0) + reqQty;
+      });
+
+      if (returnedUnits <= 0) return toast('اختر كمية صالحة للإرجاع');
+
+      inv.returned = Math.min(Number(inv.total || 0), Number(inv.returned || 0) + refundSum);
+      inv.profit = Math.max(0, Number(inv.profit || 0) - (refundSum - costReversed));
+
+      if (inv.method === 'آجل') {
+        const cust = state.customers.find(c => c.id === inv.customerId);
+        if (cust) cust.balance = Math.max(0, Number(cust.balance || 0) - refundSum);
+      }
+
+      logAudit('مرتجع فاتورة', `${inv.id} - ${returnedUnits} وحدة (${fmt(refundSum)})`);
+      enqueueSync('sales', inv);
+      persist();
+      closeReturnModal();
+      renderAll();
+      toast(`تم تسجيل المرتجع بقيمة ${fmt(refundSum)}`);
+    }
+
+    function applyPartialReturnFromModal() {
+      const inv = state.sales.find(x => x.id === activeReturnInvoiceId);
+      if (!inv) return;
+      const qtyByIndex = {};
+      document.querySelectorAll('#returnItemsBody input[data-ret-idx]').forEach(inp => {
+        qtyByIndex[inp.dataset.retIdx] = inp.value;
+      });
+      processInvoiceReturn(inv, qtyByIndex);
+    }
+
+    function applyFullReturnFromModal() {
+      const inv = state.sales.find(x => x.id === activeReturnInvoiceId);
+      if (!inv) return;
+      const qtyByIndex = {};
+      (inv.items || []).forEach((item, i) => {
+        qtyByIndex[i] = Math.max(0, Number(item.qty || 0) - Number(item.returnedQty || 0));
+      });
+      processInvoiceReturn(inv, qtyByIndex);
     }
 
     function renderReturnsTable() {
@@ -1385,7 +1675,7 @@ create table if not exists expenses (id text primary key, created_at timestamptz
 
     function renderReportsTable() {
       document.getElementById('reportsBody').innerHTML = state.sales.map((s, i) =>
-        `<tr><td>${s.id}</td><td>${new Date(s.created_at).toLocaleString('ar-EG')}</td><td>${s.customer}</td><td>${s.method}</td><td>${fmt(s.total)}</td><td>${fmt(s.profit)}</td><td><button class="mini-btn" onclick="printReceipt(state.sales[${i}])">طباعة</button></td></tr>`
+        `<tr><td>${s.id}</td><td>${new Date(s.created_at).toLocaleString('ar-EG')}</td><td>${s.customer}</td><td>${s.method}</td><td>${fmt(s.total)}</td><td>${fmt(s.profit)}</td><td style="display:flex;gap:4px"><button class="mini-btn" onclick="openInvoicePreview(state.sales[${i}])">معاينة</button><button class="mini-btn" onclick="printReceipt(state.sales[${i}])">طباعة</button></td></tr>`
       ).join('');
     }
 
@@ -1434,6 +1724,24 @@ create table if not exists expenses (id text primary key, created_at timestamptz
     }
 
     function clearSupabaseConfig() { localStorage.removeItem('pos_sb_url'); localStorage.removeItem('pos_sb_key'); location.reload(); }
+
+    function changePassword(e) {
+      e.preventDefault();
+      const cur = document.getElementById('curPassInput').value;
+      const next = document.getElementById('newPassInput').value;
+      const conf = document.getElementById('confirmPassInput').value;
+
+      if (cur !== getAuthPassword()) return toast('كلمة المرور الحالية غير صحيحة');
+      if (next.length < 6) return toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل');
+      if (next !== conf) return toast('تأكيد كلمة المرور غير متطابق');
+
+      localStorage.setItem(PASS_STORAGE_KEY, next);
+      document.getElementById('curPassInput').value = '';
+      document.getElementById('newPassInput').value = '';
+      document.getElementById('confirmPassInput').value = '';
+      logAudit('تغيير كلمة المرور', state.userEmail || AUTH_EMAIL);
+      toast('تم تحديث كلمة المرور بنجاح');
+    }
 
     function copySql() {
       const ta = document.createElement('textarea'); ta.value = document.getElementById('sqlScript').textContent;
